@@ -219,6 +219,73 @@
     margin-top: 14px;
   }
 
+  /* ===== МОДАЛЬНОЕ ОКНО ПАРОЛЯ ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: rgba(20, 26, 60, 0.98);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 20px;
+    padding: 30px 25px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.25);
+    animation: fadeIn 0.3s ease;
+  }
+  .modal-box h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: #ffd700;
+  }
+  .modal-box .modal-sub {
+    font-size: 14px;
+    color: #a8b8e0;
+    margin-bottom: 18px;
+  }
+  .modal-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+  }
+  .modal-input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+  }
+  .modal-error {
+    color: #ff6b6b;
+    font-size: 13px;
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .modal-btns .btn {
+    padding: 11px 22px;
+    font-size: 15px;
+  }
+
   .confetti {
     position: fixed;
     width: 10px;
@@ -284,7 +351,7 @@
       <div class="card" data-key="brat"><span class="name">Данька</span></div>
       <div class="card" data-key="dedushka"><span class="name">Татейка</span></div>
       <div class="card" data-key="babushka"><span class="name">Нанейка</span></div>
-      <div class="card" data-key="tyotya"><span class="name">Тётя Аля</span></div>
+      <div class="card" data-key="tyotya"><span class="name">Тётя Альфия</span></div>
       <div class="card" data-key="dyadya"><span class="name">Дядя Артёи</span></div>
       <div class="card" data-key="kostya"><span class="name">Костя</span></div>
       <div class="card" data-key="zhanna"><span class="name">Зарина</span></div>
@@ -302,6 +369,20 @@
         <button class="btn secondary" onclick="goBack()">Назад</button>
       </div>
       <div class="counter" id="gCounter"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно пароля -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">Введите пароль</h3>
+    <p class="modal-sub" id="modalSub">Чтобы открыть поздравление, введите пароль</p>
+    <input type="password" class="modal-input" id="modalInput" maxlength="4" inputmode="numeric" placeholder="••••">
+    <div class="modal-error" id="modalError"></div>
+    <div class="modal-btns">
+      <button class="btn" id="modalOk">Открыть</button>
+      <button class="btn secondary" id="modalCancel">Отмена</button>
     </div>
   </div>
 </div>
@@ -349,6 +430,20 @@
     dyadya: "https://s.fotora.ru/f2276a7a6fa0914a.jpeg",
     kostya: "https://s.fotora.ru/1a550009cc546ef1.jpeg",
     zhanna: "https://s.fotora.ru/438c71144d19d533.jpeg"
+  };
+
+  /* ===== ПАРОЛИ (4 цифры) ===== */
+  const passwords = {
+    mama: "1979",
+    papa: "1976",
+    dyadya: "1980",
+    sestra: "2002",
+    kostya: "2001",
+    zhanna: "2009",
+    brat: "2015",
+    dedushka: "1949",
+    babushka: "1957",
+    tyotya: "1983"
   };
 
   const greetings = {
@@ -475,21 +570,21 @@
     tyotya: {
       title: "Дорогая тётя!",
       texts: [
-        "С Новым Годом, тётя Аля! Пусть этот год принесёт вам море улыбок, новых впечатлений и исполнение всех желаний. Спасибо за вашу доброту и поддержку!",
-        "Тётя Аля, с праздником! Пусть новый год будет ярким и добрым. Здоровья вам и много приятных сюрпризов.",
-        "Дорогая тётя Аля, с Новым Годом! Желаю вам счастья, здоровья и чтобы всё задуманное сбывалось.",
-        "Тётя Аля, пусть этот год подарит вам радость, уют и хорошее настроение каждый день. С Новым Годом!",
-        "С Новым Годом, тётя Аля! Вы умеете создавать праздник. Пусть и ваш год будет сплошным праздником.",
-        "Тётя Аля, желаю вам в новом году крепкого здоровья, вдохновения и верных людей рядом. С праздником!",
-        "Дорогая тётя Аля! Пусть новый год принесёт вам тепло, спокойствие и побольше поводов для улыбки. С Новым Годом!",
-        "Тётя Аля, с Новым Годом! Пусть каждый день будет добрым, а все планы сбываются легко.",
-        "С Новым Годом, тётя Аля! Желаю вам бодрости, удачи и чтобы жизнь радовала каждый день.",
-        "Тётя Аля, пусть этот год будет щедрым на хорошие новости и добрые встречи. С праздником!",
-        "Дорогая тётя Аля, с Новым Годом! Спасибо за вашу доброту и поддержку. Здоровья вам и счастья.",
-        "Тётя Аля, желаю вам в новом году спокойствия, тепла и чтобы близкие всегда были рядом. С Новым Годом!",
-        "С Новым Годом, тётя Аля! Пусть здоровье не подводит, а настроение всегда будет отличным.",
-        "Тётя Аля, пусть этот год подарит вам радость от близких и гордость за себя. С праздником!",
-        "Дорогая тётя Аля! С Новым Годом! Желаю вам крепкого здоровья, удачи и долгих счастливых лет."
+        "С Новым Годом, тётя Альфия! Пусть этот год принесёт вам море улыбок, новых впечатлений и исполнение всех желаний. Спасибо за вашу доброту и поддержку!",
+        "Тётя Альфия, с праздником! Пусть новый год будет ярким и добрым. Здоровья вам и много приятных сюрпризов.",
+        "Дорогая тётя Альфия, с Новым Годом! Желаю вам счастья, здоровья и чтобы всё задуманное сбывалось.",
+        "Тётя Альфия, пусть этот год подарит вам радость, уют и хорошее настроение каждый день. С Новым Годом!",
+        "С Новым Годом, тётя Альфия! Вы умеете создавать праздник. Пусть и ваш год будет сплошным праздником.",
+        "Тётя Альфия, желаю вам в новом году крепкого здоровья, вдохновения и верных людей рядом. С праздником!",
+        "Дорогая тётя Альфия! Пусть новый год принесёт вам тепло, спокойствие и побольше поводов для улыбки. С Новым Годом!",
+        "Тётя Альфия, с Новым Годом! Пусть каждый день будет добрым, а все планы сбываются легко.",
+        "С Новым Годом, тётя Альфия! Желаю вам бодрости, удачи и чтобы жизнь радовала каждый день.",
+        "Тётя Альфия, пусть этот год будет щедрым на хорошие новости и добрые встречи. С праздником!",
+        "Дорогая тётя Альфия, с Новым Годом! Спасибо за вашу доброту и поддержку. Здоровья вам и счастья.",
+        "Тётя Альфия, желаю вам в новом году спокойствия, тепла и чтобы близкие всегда были рядом. С Новым Годом!",
+        "С Новым Годом, тётя Альфия! Пусть здоровье не подводит, а настроение всегда будет отличным.",
+        "Тётя Альфия, пусть этот год подарит вам радость от близких и гордость за себя. С праздником!",
+        "Дорогая тётя Альфия! С Новым Годом! Желаю вам крепкого здоровья, удачи и долгих счастливых лет."
       ]
     },
     dyadya: {
@@ -561,8 +656,17 @@
   const gCounter = document.getElementById('gCounter');
   const nextBtn = document.getElementById('nextBtn');
 
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSub = document.getElementById('modalSub');
+  const modalInput = document.getElementById('modalInput');
+  const modalError = document.getElementById('modalError');
+  const modalOk = document.getElementById('modalOk');
+  const modalCancel = document.getElementById('modalCancel');
+
   let currentKey = null;
   let currentIndex = 0;
+  let pendingKey = null;
 
   document.querySelectorAll('.card').forEach(card => {
     const key = card.dataset.key;
@@ -580,23 +684,69 @@
     gCounter.textContent = "Поздравление " + (currentIndex + 1) + " из " + list.length;
   }
 
+  function openGreeting(key) {
+    currentKey = key;
+    currentIndex = 0;
+    showGreeting();
+    menu.style.display = 'none';
+    greeting.classList.add('active');
+    launchConfetti();
+
+    const url = photos[currentKey];
+    if (url) {
+      document.body.style.backgroundImage = `url("${url}")`;
+      document.body.classList.add('has-bg');
+    } else {
+      document.body.style.backgroundImage = '';
+      document.body.classList.remove('has-bg');
+    }
+  }
+
+  function openModal(key) {
+    pendingKey = key;
+    modalTitle.textContent = "Введите пароль";
+    modalSub.textContent = "Чтобы открыть поздравление, введите пароль";
+    modalInput.value = "";
+    modalError.textContent = "";
+    modalOverlay.classList.add('active');
+    setTimeout(() => modalInput.focus(), 50);
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+    pendingKey = null;
+    modalInput.value = "";
+    modalError.textContent = "";
+  }
+
+  function checkPassword() {
+    const entered = modalInput.value.trim();
+    if (!pendingKey) return;
+    if (entered === passwords[pendingKey]) {
+      const key = pendingKey;
+      closeModal();
+      openGreeting(key);
+    } else {
+      modalError.textContent = "Неверный пароль. Попробуйте ещё раз.";
+      modalInput.value = "";
+      modalInput.focus();
+    }
+  }
+
+  modalOk.addEventListener('click', checkPassword);
+  modalCancel.addEventListener('click', closeModal);
+
+  modalInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
   document.querySelectorAll('.card').forEach(card => {
     card.addEventListener('click', () => {
-      currentKey = card.dataset.key;
-      currentIndex = 0;
-      showGreeting();
-      menu.style.display = 'none';
-      greeting.classList.add('active');
-      launchConfetti();
-
-      const url = photos[currentKey];
-      if (url) {
-        document.body.style.backgroundImage = `url("${url}")`;
-        document.body.classList.add('has-bg');
-      } else {
-        document.body.style.backgroundImage = '';
-        document.body.classList.remove('has-bg');
-      }
+      openModal(card.dataset.key);
     });
   });
 
